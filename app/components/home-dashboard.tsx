@@ -1,4 +1,9 @@
+
+"use client";
+
 import Image from "next/image";
+import { useRef, useState } from "react";
+
 type DocumentStatus = "Pendente" | "Carregado";
 
 type CaptureDocument = {
@@ -7,6 +12,46 @@ type CaptureDocument = {
   dateTime: string;
   status: DocumentStatus;
 };
+
+type PageId = "captures" | "inbox" | "favorites" | "approvals";
+
+type DashboardPage = {
+  id: PageId;
+  title: string;
+  metrics: {
+    value: string;
+    label: string;
+  }[];
+};
+
+const pages: DashboardPage[] = [
+  {
+    id: "captures",
+    title: "As minhas capturas",
+    metrics: [
+      { value: "03", label: "Pendentes" },
+      { value: "07", label: "Carregados" },
+    ],
+  },
+  {
+    id: "inbox",
+    title: "Documentos na Inbox",
+    metrics: [{ value: "04", label: "Total carregados" }],
+  },
+  {
+    id: "favorites",
+    title: "Documentos favoritos",
+    metrics: [{ value: "12", label: "Total favoritos" }],
+  },
+  {
+    id: "approvals",
+    title: "Pedidos de aprovação",
+    metrics: [
+      { value: "09", label: "Em aprovação" },
+      { value: "06", label: "Rejeitados" },
+    ],
+  },
+];
 
 const documents: CaptureDocument[] = [
   { id: "01", date: "2024-12-05 09:15:33", dateTime: "2024-12-05T09:15:33", status: "Pendente" },
@@ -33,35 +78,19 @@ function Header() {
   return (
     <header className="app-header">
       <button className="icon-button menu-button" type="button" aria-label="Menu">
-        <Image
-          src="/assets/icons/menu.svg"
-          alt=""
-          width={24}
-          height={24}
-        />
+        <Image src="/assets/icons/menu.svg" alt="" width={24} height={24} />
       </button>
 
       <div className="brand-logo">
-        <Image
-          src="/assets/icons/logo.svg"
-          alt="Bizdocs"
-          width={120}
-          height={30}
-        />
+        <Image src="/assets/icons/logo.svg" alt="Bizdocs" width={120} height={30} />
       </div>
 
       <button className="profile-button" type="button" aria-label="Perfil do utilizador">
-        <Image
-          src="/assets/icons/profile.svg"
-          alt=""
-          width={38}
-          height={38}
-        />
+        <Image src="/assets/icons/profile.svg" alt="" width={38} height={38} />
       </button>
     </header>
   );
 }
-
 
 function WelcomeMessage() {
   return (
@@ -78,40 +107,154 @@ function WelcomeMessage() {
   );
 }
 
-
-function CaptureSummary() {
+function PageCard({ page }: { page: DashboardPage }) {
   return (
-    <section className="capture-summary" aria-label="Resumo das capturas">
-      <Image
-        src="/assets/icons/capture.svg"
-        alt=""
-        width={80}
-        height={70}
-        className="summary-camera"
-      />
+    <section className="capture-summary" aria-label={`Resumo: ${page.title}`}>
+      {page.id === "captures" ? (
+        <Image
+          src="/assets/icons/capture.svg"
+          alt=""
+          width={80}
+          height={70}
+          className="summary-camera"
+        />
+      ) : (
+        <div className="summary-symbol" aria-hidden="true">
+          {page.metrics[0].value}
+        </div>
+      )}
 
       <div className="summary-details">
-        <p>As minhas capturas</p>
+        <p>{page.title}</p>
 
         <div className="summary-counts">
-          <div>
-            <strong>03</strong>
-            <span>Pendentes</span>
-          </div>
-
-          <span className="summary-separator" aria-hidden="true" />
-
-          <div>
-            <strong>07</strong>
-            <span>Carregados</span>
-          </div>
+          {page.metrics.map((metric, index) => (
+            <div key={metric.label}>
+              {index > 0 && (
+                <span className="summary-separator" aria-hidden="true" />
+              )}
+              <strong>{metric.value}</strong>
+              <span>{metric.label}</span>
+            </div>
+          ))}
         </div>
       </div>
+      
     </section>
   );
 }
 
+function PageCardCarousel() {
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [offset, setOffset] = useState(0);
+  const [isDragging, setIsDragging] = useState(false);
 
+  const stageRef = useRef<HTMLDivElement>(null);
+  const startX = useRef(0);
+  const stageWidth = useRef(0);
+  const pendingPage = useRef<number | null>(null);
+
+  const activePage = pages[activeIndex];
+  const direction = offset < 0 ? 1 : -1;
+  const adjacentIndex = activeIndex + direction;
+  const adjacentPage = pages[adjacentIndex];
+
+  function handlePointerDown(event: React.PointerEvent<HTMLDivElement>) {
+    if (pendingPage.current !== null || !event.isPrimary) return;
+    if (event.pointerType === "mouse" && event.button !== 0) return;
+
+    startX.current = event.clientX;
+    stageWidth.current = stageRef.current?.offsetWidth ?? 0;
+
+    event.currentTarget.setPointerCapture(event.pointerId);
+    setIsDragging(true);
+  }
+
+  function handlePointerMove(event: React.PointerEvent<HTMLDivElement>) {
+    if (!isDragging || pendingPage.current !== null) return;
+
+    const distance = event.clientX - startX.current;
+    const direction = distance < 0 ? 1 : -1;
+    const targetIndex = activeIndex + direction;
+
+    // Nas extremidades, o movimento tem resistência.
+    const resistedDistance =
+      targetIndex < 0 || targetIndex >= pages.length
+        ? distance * 0.2
+        : distance;
+
+    setOffset(
+      Math.max(
+        -stageWidth.current,
+        Math.min(stageWidth.current, resistedDistance)
+      )
+    );
+  }
+
+  function handlePointerUp() {
+    if (!isDragging) return;
+
+    setIsDragging(false);
+
+    const threshold = Math.min(stageWidth.current * 0.22, 90);
+
+    if (Math.abs(offset) >= threshold) {
+      const targetIndex = activeIndex + (offset < 0 ? 1 : -1);
+
+      if (targetIndex >= 0 && targetIndex < pages.length) {
+        pendingPage.current = targetIndex;
+        setOffset(offset < 0 ? -stageWidth.current : stageWidth.current);
+        return;
+      }
+    }
+
+    setOffset(0);
+  }
+
+  function handleTransitionEnd(event: React.TransitionEvent<HTMLDivElement>) {
+    if (event.target !== event.currentTarget) return;
+    if (pendingPage.current === null) return;
+
+    setActiveIndex(pendingPage.current);
+    pendingPage.current = null;
+    setOffset(0);
+  }
+
+  const progress = Math.min(Math.abs(offset) / (stageWidth.current || 1), 1);
+  const adjacentOffset = offset + direction * (stageWidth.current || 0);
+
+  return (
+    <div
+      ref={stageRef}
+      className={`summary-carousel-stage ${isDragging ? "is-dragging" : ""}`}
+      onPointerDown={handlePointerDown}
+      onPointerMove={handlePointerMove}
+      onPointerUp={handlePointerUp}
+      onPointerCancel={handlePointerUp}
+    >
+      {adjacentPage && (
+        <div
+          className="summary-carousel-card adjacent-card"
+          style={{
+            transform: `translate3d(${adjacentOffset}px, 0, 0) scale(${0.92 + progress * 0.08})`,
+          }}
+        >
+          <PageCard page={adjacentPage} />
+        </div>
+      )}
+
+      <div
+        className="summary-carousel-card active-card"
+        style={{
+          transform: `translate3d(${offset}px, 0, 0)`,
+        }}
+        onTransitionEnd={handleTransitionEnd}
+      >
+        <PageCard page={activePage} />
+      </div>
+    </div>
+  );
+}
 
 function DocumentRow({ document }: { document: CaptureDocument }) {
   return (
@@ -147,26 +290,21 @@ function DocumentRow({ document }: { document: CaptureDocument }) {
   );
 }
 
-
 function CaptureList() {
   return (
     <section className="capture-list" aria-labelledby="capture-list-title">
       <div className="capture-list-heading">
         <h1 id="capture-list-title">
           As minhas capturas
-            <Image
-              src="/assets/icons/more.svg"
-              alt=""
-              width={12}
-              height={12}
-            />
+          <Image src="/assets/icons/more.svg" alt="" width={12} height={12} />
         </h1>
       </div>
-        <ul className="document-list">
-          {documents.map((document) => (
-            <DocumentRow key={document.id} document={document} />
-          ))}
-        </ul>
+
+      <ul className="document-list">
+        {documents.map((document) => (
+          <DocumentRow key={document.id} document={document} />
+        ))}
+      </ul>
     </section>
   );
 }
@@ -184,10 +322,7 @@ function BottomNavigation() {
         <span>Empresas</span>
       </button>
 
-      <button
-        className="capture-action"
-        type="button"
-        aria-label="Capturar documento">
+      <button className="capture-action" type="button" aria-label="Capturar documento">
         <Image src="/assets/icons/camera.svg" alt="" width={74} height={62} />
       </button>
 
@@ -211,7 +346,7 @@ export default function HomeDashboard() {
 
       <div className="screen-content">
         <WelcomeMessage />
-        <CaptureSummary />
+        <PageCardCarousel />
         <CaptureList />
       </div>
 
