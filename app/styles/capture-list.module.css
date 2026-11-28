@@ -1,0 +1,46 @@
+
+.captureList {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  padding: 0;
+}
+
+.captureListHeading {
+  display: flex;
+  min-height: 42px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 30px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.8);
+  background: rgba(255, 255, 255, 0.18);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.captureListHeading h1 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  color: #414142;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 18px;
+}
+
+.documentList {
+  display: flex;
+  margin: 0;
+  padding: 0 0 75px;
+  flex-direction: column;
+  list-style: none;
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-color: #d4d4d4 transparent;
+  scrollbar-width: thin;
+}

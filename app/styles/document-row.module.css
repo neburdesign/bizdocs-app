@@ -1,0 +1,118 @@
+
+.documentRow {
+  position: relative;
+  padding: 0 30px;
+  isolation: isolate;
+  display: flex;
+  min-height: 77px;
+  align-items: center;
+  gap: 14px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.45);
+  background: rgba(255, 255, 255, 0.10);
+  transition: background 180ms ease;
+}
+
+.documentRow:hover {
+  background: rgba(255, 255, 255, 0.80);
+}
+
+.documentThumbnail {
+  display: flex;
+  width: 36px;
+  height: 51px;
+  flex: 0 0 36px;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.55);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  color: #dedede;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.025);
+}
+
+.documentThumbnail svg {
+  width: 27px;
+  height: 27px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.2;
+}
+
+.documentDetails {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+}
+
+.documentName {
+  overflow: hidden;
+  max-width: 100%;
+  color: #414142;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 15px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.documentDate {
+  color: #aaaaaa;
+  font-size: 11px;
+  font-weight: 400;
+  line-height: 14px;
+}
+
+.documentStatus {
+  display: inline-block;
+  padding: 2px 7px;
+  border-radius: 4px;
+  color: #fff;
+  font-size: 9px;
+  font-weight: 600;
+  line-height: 13px;
+}
+
+.pendente {
+  background: #ffbf00;
+  color: #252525;
+}
+
+.carregado {
+  background: #75b82a;
+  color: #fff;
+}
+
+.documentActions {
+  display: flex;
+  width: 28px;
+  flex: 0 0 28px;
+  flex-direction: column;
+  align-items: center;
+  gap: 9px;
+  color: #aaa;
+}
+
+.documentActions img {
+  width: 18px;
+  height: 18px;
+  object-fit: contain;
+}
+
+.documentCheckbox {
+  width: 15px;
+  height: 15px;
+  border: 1px solid rgba(160, 160, 160, 0.65);
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.35);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .documentRow {
+    transition: none;
+  }
+}

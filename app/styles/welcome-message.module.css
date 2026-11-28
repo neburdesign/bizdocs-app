@@ -1,0 +1,27 @@
+
+.welcomeBlock {
+  padding: 0 30px;
+}
+
+.welcomeDate {
+  display: block;
+  color: var(--bizdocs-muted);
+  font-size: 10px;
+  line-height: 14px;
+  font-weight: 400;
+}
+
+.welcomeMessage {
+  margin: 3px 0 0;
+  color: #414142;
+  font-size: 12px;
+  line-height: 17px;
+  font-weight: 400;
+}
+
+.welcomeMessage span {
+  color: var(--bizdocs-green);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}

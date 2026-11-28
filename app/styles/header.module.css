@@ -1,0 +1,49 @@
+
+.appHeader {
+  display: grid;
+  height: 80px;
+  flex: 0 0 80px;
+  grid-template-columns: 40px 1fr 40px;
+  align-items: center;
+  padding: 0 30px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.8);
+  background: rgba(255, 255, 255, 0.34);
+  backdrop-filter: blur(14px) saturate(150%);
+  -webkit-backdrop-filter: blur(14px) saturate(150%);
+}
+
+.iconButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+}
+
+.menuButton {
+  width: 32px;
+  height: 40px;
+}
+
+.brandLogo {
+  display: inline-flex;
+  align-items: center;
+  justify-self: center;
+  gap: 0;
+  color: var(--bizdocs-dark-green);
+  font-size: 26px;
+  letter-spacing: -1.5px;
+  line-height: 1;
+}
+
+.profileButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  justify-self: end;
+  background: transparent;
+  padding: 0;
+  border: 0;
+}

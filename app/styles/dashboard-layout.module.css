@@ -1,0 +1,21 @@
+
+.bizdocsScreen {
+  background: transparent;
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  height: 100%;
+  min-height: 0;
+  margin-inline: auto;
+  position: relative;
+  overflow: hidden;
+}
+
+.screenContent {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  padding: 0;
+}

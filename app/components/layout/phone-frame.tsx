@@ -7,8 +7,6 @@ type PhoneFrameProps = {
 };
 
 export default function PhoneFrame({ children }: PhoneFrameProps) {
-  console.log("PHONE FRAME STYLES:", styles);
-
   return (
     <div className={styles.phoneStage}>
       <div className={styles.phoneFrame}>
